@@ -539,7 +539,7 @@ function App() {
                         </div>
                         <div className="p-gutter-md border-t border-outline-variant bg-surface-container-lowest">
                             <p className="font-label text-label-sm text-on-surface uppercase">
-                                FIG 01 · DOKUMENTASI LAPANGAN
+                                FIG 01 · PROFILE M. RAFFI RIZKY A.
                             </p>
                             <p className="font-body text-body-md text-on-surface-variant mt-gutter-xs">
                                 Survei Terestris &amp; Pengukuran Total Station
@@ -808,11 +808,10 @@ function App() {
                         <Reveal
                             key={grp.group}
                             delay={(idx + 1) * 55}
-                            className={`p-gutter-lg flex flex-col gap-gutter-md ${
-                                idx < skillGroups.length - 1
+                            className={`p-gutter-lg flex flex-col gap-gutter-md ${idx < skillGroups.length - 1
                                     ? "border-b lg:border-b-0 lg:border-r border-outline-variant"
                                     : ""
-                            }`}
+                                }`}
                         >
                             <span className="font-label text-label-sm text-on-surface-variant uppercase">
                                 {grp.group}
