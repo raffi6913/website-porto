@@ -1,6 +1,52 @@
 const { useState, useEffect, useRef } = React;
 
 /* --------------------------------------------------------------------------
+ * Typewriter Text with Blinking Cursor
+ * -------------------------------------------------------------------------- */
+function TypewriterText({ text, speed = 42, startDelay = 160 }) {
+    const [count, setCount] = useState(0);
+
+    useEffect(() => {
+        if (!text) return;
+        const prefersReduced =
+            typeof window !== "undefined" &&
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (prefersReduced) {
+            setCount(text.length);
+            return;
+        }
+
+        setCount(0);
+        let intervalId = null;
+        const timeoutId = window.setTimeout(() => {
+            intervalId = window.setInterval(() => {
+                setCount((prev) => {
+                    if (prev >= text.length) {
+                        window.clearInterval(intervalId);
+                        return prev;
+                    }
+                    return prev + 1;
+                });
+            }, speed);
+        }, startDelay);
+
+        return () => {
+            window.clearTimeout(timeoutId);
+            if (intervalId) window.clearInterval(intervalId);
+        };
+    }, [text, speed, startDelay]);
+
+    return (
+        <>
+            <span>{text.slice(0, count)}</span>
+            <span aria-hidden="true" className="typewriter-cursor" />
+        </>
+    );
+}
+
+/* --------------------------------------------------------------------------
  * Scroll Reveal Wrapper (IntersectionObserver, triggers once)
  * -------------------------------------------------------------------------- */
 function Reveal({ children, delay = 0, className = "" }) {
@@ -436,10 +482,11 @@ function App() {
 
                             {/* Monumental Headline */}
                             <h1
-                                className="hero-enter font-display text-display-lg-mobile md:text-display-lg text-on-surface uppercase text-balance"
+                                aria-label={profile.headline}
+                                className="hero-enter font-display text-display-lg-mobile md:text-display-lg text-on-surface uppercase text-balance min-h-[1.2em]"
                                 style={{ animationDelay: "90ms" }}
                             >
-                                {profile.headline}
+                                <TypewriterText text={profile.headline} speed={42} startDelay={180} />
                             </h1>
 
                             {/* Discipline Strip */}
