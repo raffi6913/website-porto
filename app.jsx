@@ -852,18 +852,21 @@ function App() {
 
                         {profile.email ? (
                             <a
-                                href={`mailto:${profile.email}`}
-                                className="p-gutter-lg border-b md:border-b-0 md:border-r border-outline hover:bg-on-surface-variant transition-colors duration-state-change ease-state-change flex items-center justify-between"
+                                href={`mailto:${profile.email.trim()}`}
+                                className="group p-gutter-lg border-b md:border-b-0 md:border-r border-outline hover:bg-on-surface-variant transition-colors duration-state-change ease-state-change flex items-center justify-between"
                             >
                                 <div>
                                     <span className="font-label text-label-sm text-surface-container-high uppercase block">
                                         EMAIL
                                     </span>
                                     <span className="font-body text-body-md text-on-surface-obsidian mt-gutter-xs block">
-                                        {profile.email}
+                                        {profile.email.trim()}
                                     </span>
                                 </div>
-                                <span className="material-symbols-outlined text-title-lg text-surface-container-high" aria-hidden="true">
+                                <span
+                                    className="material-symbols-outlined text-title-lg text-surface-container-high transition-transform duration-state-change group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                    aria-hidden="true"
+                                >
                                     mail
                                 </span>
                             </a>
@@ -883,26 +886,32 @@ function App() {
                             </div>
                         )}
 
-                        {profile.whatsapp ? (
-                            <a
-                                href={`https://wa.me/${profile.whatsapp}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-gutter-lg hover:bg-on-surface-variant transition-colors duration-state-change ease-state-change flex items-center justify-between"
-                            >
-                                <div>
-                                    <span className="font-label text-label-sm text-surface-container-high uppercase block">
-                                        WHATSAPP
+                        {profile.whatsapp ? (() => {
+                            const waDigits = profile.whatsapp.replace(/\D/g, "").replace(/^0/, "62");
+                            return (
+                                <a
+                                    href={`https://wa.me/${waDigits}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group p-gutter-lg hover:bg-on-surface-variant transition-colors duration-state-change ease-state-change flex items-center justify-between"
+                                >
+                                    <div>
+                                        <span className="font-label text-label-sm text-surface-container-high uppercase block">
+                                            WHATSAPP
+                                        </span>
+                                        <span className="font-body text-body-md text-on-surface-obsidian mt-gutter-xs block">
+                                            +{waDigits}
+                                        </span>
+                                    </div>
+                                    <span
+                                        className="material-symbols-outlined text-title-lg text-surface-container-high transition-transform duration-state-change group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                        aria-hidden="true"
+                                    >
+                                        chat
                                     </span>
-                                    <span className="font-body text-body-md text-on-surface-obsidian mt-gutter-xs block">
-                                        +{profile.whatsapp}
-                                    </span>
-                                </div>
-                                <span className="material-symbols-outlined text-title-lg text-surface-container-high" aria-hidden="true">
-                                    chat
-                                </span>
-                            </a>
-                        ) : (
+                                </a>
+                            );
+                        })() : (
                             <div className="p-gutter-lg flex items-center justify-between">
                                 <div>
                                     <span className="font-label text-label-sm text-surface-container-high uppercase block">

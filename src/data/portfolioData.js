@@ -35,9 +35,9 @@ window.PORTFOLIO_DATA = {
       "An undergraduate Geomatics Engineering student at Institut Teknologi Sumatera with practical experience in surveying, field measurements, and spatial data processing. Interested in developing professional skills through real-world projects and engineering applications.",
     linkedin: "https://www.linkedin.com/in/m-raffi-rizky-afrido-441860341/",
     // EDIT DI SINI: isi email aktif Anda (biarkan "" jika belum ingin ditampilkan)
-    email: "",
+    email: "raffi6913@gmail.com",
     // EDIT DI SINI: isi nomor WhatsApp format 628xxx (biarkan "" jika belum ingin ditampilkan)
-    whatsapp: "",
+    whatsapp: "+6289503141402",
     // EDIT DI SINI: isi misalnya "assets/hero-profile.jpg" setelah menaruh foto di folder assets/
     heroImage: "",
     heroImagePlaceholder: {
