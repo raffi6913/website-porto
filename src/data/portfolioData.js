@@ -206,8 +206,8 @@ window.PORTFOLIO_DATA = {
       id: "doc-5",
       title: "Gambar Teknik (CAD / Civil 3D)",
       caption: "Penyajian gambar teknik penampang dan layout hasil pengukuran.",
-      suggestedFile: "assets/doc-05-gambar-teknik.jpg",
-      image: "",
+      suggestedFile: "assets/DOC-05-DRAFTING.jpg",
+      image: "assets/DOC-05-DRAFTING.jpg",
     },
     {
       id: "doc-6",
