@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M. Raffi Rizky Afrido | Geomatics Portfolio</title>
+  <meta name="application-name" content="Portofolio Muhammad Raffi Rizky Afrido" />
+  <meta name="apple-mobile-web-app-title" content="Portofolio Muhammad Raffi Rizky Afrido" />
+  <meta name="author" content="Muhammad Raffi Rizky Afrido" />
+  <meta name="description" content="Geomatics Engineering | Land Surveying | GIS &amp; Mapping" />
+
+  <!-- Open Graph / WhatsApp / Social Media -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Portofolio Muhammad Raffi Rizky Afrido" />
+  <meta property="og:title" content="M. Raffi Rizky Afrido | Geomatics Portfolio" />
+  <meta property="og:description" content="Geomatics Engineering | Land Surveying | GIS &amp; Mapping" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="M. Raffi Rizky Afrido | Geomatics Portfolio" />
+  <meta name="twitter:description" content="Geomatics Engineering | Land Surveying | GIS &amp; Mapping" />
+  <meta name="theme-color" content="#fafafa" />
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23111827'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' fill='%23eab308' font-family='sans-serif' font-weight='700' font-size='28'%3EMR%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ink: '#111827',
+            sand: '#f5f2eb',
+            accent: '#ca8a04',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- React 18 & Babel (for direct JSX execution without build server) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background-color: #fafafa;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
+    }
+    .fade-in {
+      animation: fadeIn 0.45s ease-out both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-200 selection:text-neutral-900">
+  <div id="root"></div>
+
+  <script src="src/data/portfolioData.js"></script>
+  <script type="text/babel" src="app.jsx"></script>
+</body>
+</html>
