@@ -1,4 +1,4 @@
-const { useState, useEffect } = React;
+const { useState, useEffect, useRef } = React;
 
 /* --------------------------------------------------------------------------
  * Minimal Lucide-style SVG Icons
@@ -124,11 +124,105 @@ function MediaFrame({ src, alt, placeholderTitle, placeholderFile, placeholderHi
 }
 
 /* --------------------------------------------------------------------------
+ * Scroll Reveal Wrapper (IntersectionObserver, triggers once)
+ * -------------------------------------------------------------------------- */
+function Reveal({ children, delay = 0, className = "" }) {
+    const ref = useRef(null);
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        if (!("IntersectionObserver" in window)) {
+            setVisible(true);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setVisible(true);
+                    observer.unobserve(el);
+                }
+            },
+            { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <div
+            ref={ref}
+            style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+            className={`reveal-item ${visible ? "is-visible" : ""} ${className}`}
+        >
+            {children}
+        </div>
+    );
+}
+
+/* --------------------------------------------------------------------------
+ * Subtle Topographic Contour Backdrop (Geomatics signature, non-intrusive)
+ * -------------------------------------------------------------------------- */
+function TopographicBackdrop() {
+    return (
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-full overflow-hidden opacity-[0.055] lg:w-3/4"
+        >
+            <svg
+                viewBox="0 0 800 520"
+                fill="none"
+                className="h-full w-full object-cover"
+                preserveAspectRatio="xMidYMid slice"
+            >
+                <path
+                    d="M60 440C170 360 220 220 380 210C540 200 610 90 770 60"
+                    stroke="#111827"
+                    strokeWidth="1.1"
+                />
+                <path
+                    d="M110 470C220 385 265 255 415 245C565 235 645 130 790 105"
+                    stroke="#111827"
+                    strokeWidth="1"
+                    className="topo-contour"
+                />
+                <path
+                    d="M170 500C275 415 315 295 455 285C595 275 675 180 810 155"
+                    stroke="#ca8a04"
+                    strokeWidth="1"
+                />
+                <path
+                    d="M245 520C340 445 375 340 500 330C625 320 700 235 820 215"
+                    stroke="#111827"
+                    strokeWidth="0.9"
+                />
+                <path
+                    d="M325 535C410 470 445 385 555 375C665 365 730 290 830 275"
+                    stroke="#111827"
+                    strokeWidth="0.85"
+                    className="topo-contour"
+                />
+                {/* Subtle survey benchmark crosshairs */}
+                <g stroke="#ca8a04" strokeWidth="1">
+                    <path d="M510 140v12M504 146h12" />
+                    <circle cx="510" cy="146" r="8" strokeDasharray="2 2" />
+                </g>
+            </svg>
+        </div>
+    );
+}
+
+/* --------------------------------------------------------------------------
  * Main Portfolio Application
  * -------------------------------------------------------------------------- */
 function App() {
     const data = window.PORTFOLIO_DATA;
     const [previewImg, setPreviewImg] = useState(null);
+    const [scrollProgress, setScrollProgress] = useState(0);
 
     useEffect(() => {
         if (!data?.siteMeta) return;
@@ -155,6 +249,28 @@ function App() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, []);
 
+    useEffect(() => {
+        let frame = 0;
+        const updateProgress = () => {
+            frame = 0;
+            const doc = document.documentElement;
+            const max = doc.scrollHeight - window.innerHeight;
+            const next = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            setScrollProgress(next);
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(updateProgress);
+        };
+        updateProgress();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        return () => {
+            if (frame) window.cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+        };
+    }, []);
+
     if (!data) return null;
     const { profile, about, experienceGroups, documentation, education, skillGroups, contact } = data;
 
@@ -163,8 +279,8 @@ function App() {
             {/* Minimal Formal Header */}
             <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
                 <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-                    <a href="#top" className="block">
-                        <span className="block font-display text-sm font-bold tracking-wide text-neutral-900 sm:text-base">
+                    <a href="#top" className="group block">
+                        <span className="block font-display text-sm font-bold tracking-wide text-neutral-900 transition-colors group-hover:text-amber-700 sm:text-base">
                             {profile.fullName}
                         </span>
                         <span className="block text-[11px] font-medium tracking-[0.12em] text-neutral-500 uppercase">
@@ -177,65 +293,89 @@ function App() {
                             href={profile.linkedin}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-950"
+                            className="group hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-950"
                         >
                             <span>LinkedIn</span>
-                            <Icon name="arrow-up-right" className="w-3.5 h-3.5" />
+                            <Icon name="arrow-up-right" className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </a>
                         <a
                             href="#contact"
-                            className="inline-flex items-center rounded-md bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-neutral-800"
+                            className="inline-flex items-center rounded-md bg-neutral-900 px-3.5 py-2 text-xs font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-neutral-800 active:translate-y-0"
                         >
                             Contact Me
                         </a>
                     </div>
                 </div>
+                <div
+                    aria-hidden="true"
+                    className="h-[2px] w-full origin-left bg-amber-600/85 transition-transform duration-75"
+                    style={{ transform: `scaleX(${scrollProgress})` }}
+                />
             </header>
 
             <main id="top" className="mx-auto max-w-5xl px-6">
                 {/* ================================================================ */}
                 {/* 1. INTRODUCTION / HERO SECTION                                   */}
                 {/* ================================================================ */}
-                <section className="fade-in border-b border-neutral-200 py-16 sm:py-24">
+                <section className="relative overflow-hidden border-b border-neutral-200 py-16 sm:py-24">
+                    <TopographicBackdrop />
                     <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
                         <div className="lg:col-span-7">
-                            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-50 px-3.5 py-1 text-xs font-medium text-neutral-800">
+                            <div
+                                className="hero-enter mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-50 px-3.5 py-1 text-xs font-medium text-neutral-800"
+                                style={{ animationDelay: "40ms" }}
+                            >
                                 <span className="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
                                 <span>{profile.educationStatus} · {profile.institution}</span>
                             </div>
 
-                            <h1 className="font-display text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl sm:leading-[1.12]">
+                            <h1
+                                className="hero-enter font-display text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl sm:leading-[1.12]"
+                                style={{ animationDelay: "110ms" }}
+                            >
                                 {profile.headline}
                             </h1>
 
-                            <p className="mt-3 text-sm font-medium tracking-wide text-neutral-500">
+                            <p
+                                className="hero-enter mt-3 text-sm font-medium tracking-wide text-neutral-500"
+                                style={{ animationDelay: "170ms" }}
+                            >
                                 {profile.interestLine}
                             </p>
 
-                            <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-600">
+                            <p
+                                className="hero-enter mt-6 max-w-xl text-base leading-relaxed text-neutral-600"
+                                style={{ animationDelay: "230ms" }}
+                            >
                                 {profile.heroDescription}
                             </p>
 
-                            <div className="mt-8 flex flex-wrap items-center gap-3">
+                            <div
+                                className="hero-enter mt-8 flex flex-wrap items-center gap-3"
+                                style={{ animationDelay: "290ms" }}
+                            >
                                 <a
                                     href={profile.linkedin}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+                                    className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-800 hover:shadow-sm active:translate-y-0"
                                 >
                                     <Icon name="linkedin" className="w-4 h-4" />
                                     <span>LinkedIn</span>
                                 </a>
                                 <a
                                     href="#contact"
-                                    className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-800 transition-colors hover:border-neutral-900 hover:text-neutral-950"
+                                    className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-900 hover:text-neutral-950 active:translate-y-0"
                                 >
                                     <Icon name="mail" className="w-4 h-4" />
                                     <span>Contact Me</span>
                                 </a>
                             </div>
 
-                            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-500">
+                            <div
+                                className="hero-enter mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-neutral-500"
+                                style={{ animationDelay: "340ms" }}
+                            >
                                 <span className="inline-flex items-center gap-1.5">
                                     <Icon name="map-pin" className="w-3.5 h-3.5 text-amber-600" />
                                     <span>{profile.location}</span>
@@ -247,8 +387,8 @@ function App() {
                             </div>
                         </div>
 
-                        <div className="lg:col-span-5">
-                            <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+                        <div className="hero-enter lg:col-span-5" style={{ animationDelay: "180ms" }}>
+                            <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm transition-shadow duration-300 hover:shadow-md">
                                 <MediaFrame
                                     src={profile.heroImage}
                                     alt={profile.fullName}
@@ -268,7 +408,7 @@ function App() {
                 {/* ================================================================ */}
                 <section id="about" className="border-b border-neutral-200 py-16 sm:py-20">
                     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-                        <div className="lg:col-span-4">
+                        <Reveal className="lg:col-span-4">
                             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
                                 01 · Profil
                             </p>
@@ -276,9 +416,9 @@ function App() {
                                 {about.title}
                             </h2>
                             <p className="mt-2 text-sm text-neutral-500">{about.subtitle}</p>
-                        </div>
+                        </Reveal>
 
-                        <div className="lg:col-span-8">
+                        <Reveal delay={70} className="lg:col-span-8">
                             <div className="space-y-4 text-base leading-relaxed text-neutral-600">
                                 {about.paragraphs.map((p, idx) => (
                                     <p key={idx}>{p}</p>
@@ -286,16 +426,21 @@ function App() {
                             </div>
 
                             <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-neutral-200 pt-6 sm:grid-cols-2">
-                                {about.highlights.map((item) => (
-                                    <div key={item.label} className="rounded-lg border border-neutral-200 bg-white p-4">
-                                        <dt className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-                                            {item.label}
-                                        </dt>
-                                        <dd className="mt-1 text-sm font-medium text-neutral-900">{item.value}</dd>
-                                    </div>
+                                {about.highlights.map((item, idx) => (
+                                    <Reveal
+                                        key={item.label}
+                                        delay={Math.min(idx * 55, 220)}
+                                    >
+                                        <div className="h-full rounded-lg border border-neutral-200 bg-white p-4 transition-colors duration-200 hover:border-neutral-300">
+                                            <dt className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+                                                {item.label}
+                                            </dt>
+                                            <dd className="mt-1 text-sm font-medium text-neutral-900">{item.value}</dd>
+                                        </div>
+                                    </Reveal>
                                 ))}
                             </dl>
-                        </div>
+                        </Reveal>
                     </div>
                 </section>
 
@@ -303,7 +448,7 @@ function App() {
                 {/* 3. WORK EXPERIENCE & PROJECT EXPERIENCE                          */}
                 {/* ================================================================ */}
                 <section id="experience" className="border-b border-neutral-200 py-16 sm:py-20">
-                    <div className="mb-12">
+                    <Reveal className="mb-12">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
                             02 · Pengalaman Kerja, Proyek &amp; Freelance
                         </p>
@@ -313,30 +458,30 @@ function App() {
                         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-500">
                             Dikelompokkan secara jelas antara pengalaman magang (kerja praktik), proyek survei lapangan, dan pekerjaan freelance.
                         </p>
-                    </div>
+                    </Reveal>
 
                     <div className="space-y-14">
                         {experienceGroups.map((group) => (
                             <div key={group.groupTitle}>
-                                <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-3">
+                                <Reveal className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-3">
                                     <h3 className="font-display text-lg font-semibold text-neutral-900">
                                         {group.groupTitle}
                                     </h3>
                                     <span className="text-xs text-neutral-500">{group.groupSubtitle}</span>
-                                </div>
+                                </Reveal>
 
                                 <div className="space-y-8">
-                                    {group.items.map((exp) => (
-                                        <article
-                                            key={exp.id}
-                                            className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8"
-                                        >
-                                            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-                                                <div className="lg:col-span-7">
-                                                    <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                                                        <span className="rounded bg-neutral-900 px-2 py-0.5 font-mono font-semibold text-white">
-                                                            {exp.number}
-                                                        </span>
+                                    {group.items.map((exp, expIdx) => (
+                                        <Reveal key={exp.id} delay={Math.min(expIdx * 60, 180)}>
+                                            <article
+                                                className="group rounded-xl border border-neutral-200 bg-white p-6 shadow-sm transition-all duration-300 hover:border-neutral-300 hover:shadow-md sm:p-8"
+                                            >
+                                                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+                                                    <div className="lg:col-span-7">
+                                                        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                                                            <span className="rounded bg-neutral-900 px-2 py-0.5 font-mono font-semibold text-white transition-colors duration-200 group-hover:bg-amber-600">
+                                                                {exp.number}
+                                                            </span>
                                                         <span className="rounded border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-medium text-neutral-800">
                                                             {exp.category}
                                                         </span>
@@ -387,6 +532,7 @@ function App() {
                                                 </div>
                                             </div>
                                         </article>
+                                        </Reveal>
                                     ))}
                                 </div>
                             </div>
@@ -398,7 +544,7 @@ function App() {
                 {/* 4. PROJECT DOCUMENTATION                                         */}
                 {/* ================================================================ */}
                 <section id="documentation" className="border-b border-neutral-200 py-16 sm:py-20">
-                    <div className="mb-10">
+                    <Reveal className="mb-10">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
                             03 · Dokumentasi Pekerjaan
                         </p>
@@ -408,27 +554,28 @@ function App() {
                         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-500">
                             Galeri dokumentasi lapangan, penggunaan alat ukur, peta hasil pekerjaan, gambar teknik, dan pengolahan data spasial. Slot di bawah siap diisi dengan foto asli Anda.
                         </p>
-                    </div>
+                    </Reveal>
 
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {documentation.map((doc) => (
-                            <figure
-                                key={doc.id}
-                                className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-3 shadow-sm"
-                            >
-                                <MediaFrame
-                                    src={doc.image}
-                                    alt={doc.title}
-                                    placeholderTitle={doc.title}
-                                    placeholderFile={doc.suggestedFile}
-                                    aspectClass="aspect-[4/3]"
-                                    onPreview={setPreviewImg}
-                                />
-                                <figcaption className="px-1 pt-3 pb-1">
-                                    <h3 className="text-sm font-semibold text-neutral-900">{doc.title}</h3>
-                                    <p className="mt-1 text-xs leading-relaxed text-neutral-500">{doc.caption}</p>
-                                </figcaption>
-                            </figure>
+                        {documentation.map((doc, idx) => (
+                            <Reveal key={doc.id} delay={Math.min((idx % 3) * 65, 195)}>
+                                <figure
+                                    className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-3 shadow-sm transition-all duration-300 hover:border-neutral-300 hover:shadow-md"
+                                >
+                                    <MediaFrame
+                                        src={doc.image}
+                                        alt={doc.title}
+                                        placeholderTitle={doc.title}
+                                        placeholderFile={doc.suggestedFile}
+                                        aspectClass="aspect-[4/3]"
+                                        onPreview={setPreviewImg}
+                                    />
+                                    <figcaption className="px-1 pt-3 pb-1">
+                                        <h3 className="text-sm font-semibold text-neutral-900">{doc.title}</h3>
+                                        <p className="mt-1 text-xs leading-relaxed text-neutral-500">{doc.caption}</p>
+                                    </figcaption>
+                                </figure>
+                            </Reveal>
                         ))}
                     </div>
                 </section>
@@ -437,18 +584,18 @@ function App() {
                 {/* 5. SKILLS & EDUCATION                                            */}
                 {/* ================================================================ */}
                 <section id="skills" className="py-16 sm:py-20">
-                    <div className="mb-10">
+                    <Reveal className="mb-10">
                         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
                             04 · Pendidikan &amp; Keahlian Teknis
                         </p>
                         <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-neutral-950 sm:text-3xl">
                             Skills &amp; Education
                         </h2>
-                    </div>
+                    </Reveal>
 
                     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-                        <div className="lg:col-span-5">
-                            <div className="h-full rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+                        <Reveal className="lg:col-span-5">
+                            <div className="h-full rounded-xl border border-neutral-200 bg-white p-6 shadow-sm transition-colors duration-200 hover:border-neutral-300">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                                     Pendidikan
                                 </span>
@@ -467,10 +614,10 @@ function App() {
                                     </span>
                                 </div>
                             </div>
-                        </div>
+                        </Reveal>
 
-                        <div className="lg:col-span-7">
-                            <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+                        <Reveal delay={75} className="lg:col-span-7">
+                            <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm transition-colors duration-200 hover:border-neutral-300">
                                 <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                                     Technical Skills
                                 </span>
@@ -482,7 +629,7 @@ function App() {
                                                 {grp.items.map((skill) => (
                                                     <span
                                                         key={skill}
-                                                        className="rounded-md border border-neutral-200 bg-[#fafafa] px-3 py-1.5 text-sm font-medium text-neutral-800"
+                                                        className="rounded-md border border-neutral-200 bg-[#fafafa] px-3 py-1.5 text-sm font-medium text-neutral-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-400 hover:bg-white"
                                                     >
                                                         {skill}
                                                     </span>
@@ -492,7 +639,7 @@ function App() {
                                     ))}
                                 </div>
                             </div>
-                        </div>
+                        </Reveal>
                     </div>
                 </section>
 
@@ -572,13 +719,13 @@ function App() {
             {/* Image Preview Modal (active when user uploads real photos) */}
             {previewImg && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+                    className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
                     onClick={() => setPreviewImg(null)}
                     role="dialog"
                     aria-modal="true"
                 >
                     <div
-                        className="relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-white p-2"
+                        className="modal-panel relative max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-white p-2"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-center justify-between px-3 py-2">
