@@ -107,29 +107,68 @@ function TerrainContourSvg() {
 }
 
 /* --------------------------------------------------------------------------
- * Blueprint Media Frame (Shows real image if set, else clean Stitch plate)
+ * Auto-Loading Asset Image (Tries src, then suggestedFile extensions; auto-crops)
  * -------------------------------------------------------------------------- */
-function BlueprintMediaFrame({ src, alt, suggestedFile, label, onPreview, className = "h-48" }) {
-    const hasImage = Boolean(src && src.trim() !== "");
+function buildAssetCandidates(primarySrc, suggestedFile) {
+    if (primarySrc && primarySrc.trim() !== "") return [primarySrc.trim()];
+    if (!suggestedFile) return [];
+    const base = suggestedFile.replace(/\.[^.]+$/, "");
+    const exts = [".jpg", ".jpeg", ".png", ".webp"];
+    const list = [suggestedFile];
+    exts.forEach((ext) => {
+        const candidate = `${base}${ext}`;
+        if (!list.includes(candidate)) list.push(candidate);
+    });
+    return list;
+}
 
-    if (hasImage) {
-        return (
-            <button
-                type="button"
-                onClick={() => onPreview && onPreview({ src, title: alt })}
-                className={`group relative block w-full overflow-hidden border-b border-outline-variant bg-surface-container-low text-left ${className}`}
-            >
-                <img
-                    src={src}
-                    alt={alt}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    loading="lazy"
-                />
-            </button>
-        );
+function AutoAssetImage({
+    primarySrc,
+    suggestedFile,
+    alt,
+    containerClassName = "",
+    imgClassName = "h-full w-full object-cover object-center",
+    onPreview,
+    fallback = null,
+}) {
+    const candidates = React.useMemo(
+        () => buildAssetCandidates(primarySrc, suggestedFile),
+        [primarySrc, suggestedFile]
+    );
+    const [idx, setIdx] = useState(0);
+
+    useEffect(() => {
+        setIdx(0);
+    }, [primarySrc, suggestedFile]);
+
+    const currentSrc = candidates[idx];
+
+    if (!currentSrc) {
+        return fallback;
     }
 
     return (
+        <button
+            type="button"
+            onClick={() => onPreview && onPreview({ src: currentSrc, title: alt })}
+            className={`group relative block w-full overflow-hidden text-left ${containerClassName}`}
+        >
+            <img
+                src={currentSrc}
+                alt={alt}
+                loading="lazy"
+                onError={() => setIdx((prev) => prev + 1)}
+                className={`${imgClassName} transition-transform duration-300 group-hover:scale-[1.02]`}
+            />
+        </button>
+    );
+}
+
+/* --------------------------------------------------------------------------
+ * Blueprint Media Frame (Shows auto-loaded image if present, else clean plate)
+ * -------------------------------------------------------------------------- */
+function BlueprintMediaFrame({ src, suggestedFile, alt, label, onPreview, className = "h-48" }) {
+    const placeholder = (
         <div
             className={`flex w-full flex-col items-center justify-center border-b border-outline-variant bg-surface-container-low p-gutter-lg text-center ${className}`}
         >
@@ -143,6 +182,18 @@ function BlueprintMediaFrame({ src, alt, suggestedFile, label, onPreview, classN
                 </p>
             )}
         </div>
+    );
+
+    return (
+        <AutoAssetImage
+            primarySrc={src}
+            suggestedFile={suggestedFile}
+            alt={alt}
+            onPreview={onPreview}
+            containerClassName={`border-b border-outline-variant bg-surface-container-low ${className}`}
+            imgClassName="h-full w-full object-cover object-center"
+            fallback={placeholder}
+        />
     );
 }
 
@@ -213,48 +264,45 @@ function App() {
     );
 
     const renderDocVisual = (doc) => {
-        if (doc.image && doc.image.trim() !== "") {
+        if (doc.id === "doc-3" || doc.id === "doc-5") {
+            const customPlate =
+                doc.id === "doc-3" ? (
+                    <div className="h-52 p-gutter-lg border-b border-outline-variant bg-surface-obsidian text-on-surface-obsidian flex flex-col justify-between">
+                        <span className="font-label text-label-sm text-surface-container-high uppercase">
+                            TABEL REKAPITULASI KOORDINAT
+                        </span>
+                        <div className="font-label text-label-md text-on-surface-obsidian tabular-nums flex flex-col gap-gutter-xs">
+                            <span>BM-01  X: 529412.40  Y: 9402815.12  Z: +14.280m</span>
+                            <span>BM-02  X: 529458.15  Y: 9402840.76  Z: +13.945m</span>
+                            <span>VOL    CUT: 1,420.5 m³  FILL: 385.2 m³</span>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="h-52 p-gutter-lg border-b border-outline-variant bg-surface-container-low flex flex-col justify-between">
+                        <span className="font-label text-label-sm text-on-surface-variant uppercase">
+                            CAD / CIVIL 3D · CROSS SECTION
+                        </span>
+                        <div className="border border-outline-variant bg-surface-container-lowest p-gutter-md flex items-center justify-between">
+                            <span className="font-label text-label-md text-on-surface uppercase tabular-nums">
+                                STA 0+000 — 0+250
+                            </span>
+                            <span className="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">
+                                architecture
+                            </span>
+                        </div>
+                    </div>
+                );
+
             return (
-                <BlueprintMediaFrame
-                    src={doc.image}
-                    alt={doc.title}
+                <AutoAssetImage
+                    primarySrc={doc.image}
                     suggestedFile={doc.suggestedFile}
+                    alt={doc.title}
                     onPreview={setPreviewImg}
-                    className="h-48"
+                    containerClassName="h-52 border-b border-outline-variant bg-surface-container-low"
+                    imgClassName="h-full w-full object-cover object-center"
+                    fallback={customPlate}
                 />
-            );
-        }
-
-        if (doc.id === "doc-3") {
-            return (
-                <div className="h-48 p-gutter-lg border-b border-outline-variant bg-surface-obsidian text-on-surface-obsidian flex flex-col justify-between">
-                    <span className="font-label text-label-sm text-surface-container-high uppercase">
-                        TABEL REKAPITULASI KOORDINAT
-                    </span>
-                    <div className="font-label text-label-md text-on-surface-obsidian tabular-nums flex flex-col gap-gutter-xs">
-                        <span>BM-01  X: 529412.40  Y: 9402815.12  Z: +14.280m</span>
-                        <span>BM-02  X: 529458.15  Y: 9402840.76  Z: +13.945m</span>
-                        <span>VOL    CUT: 1,420.5 m³  FILL: 385.2 m³</span>
-                    </div>
-                </div>
-            );
-        }
-
-        if (doc.id === "doc-5") {
-            return (
-                <div className="h-48 p-gutter-lg border-b border-outline-variant bg-surface-container-low flex flex-col justify-between">
-                    <span className="font-label text-label-sm text-on-surface-variant uppercase">
-                        CAD / CIVIL 3D · CROSS SECTION
-                    </span>
-                    <div className="border border-outline-variant bg-surface-container-lowest p-gutter-md flex items-center justify-between">
-                        <span className="font-label text-label-md text-on-surface uppercase tabular-nums">
-                            STA 0+000 — 0+250
-                        </span>
-                        <span className="material-symbols-outlined text-title-lg text-on-surface" aria-hidden="true">
-                            architecture
-                        </span>
-                    </div>
-                </div>
             );
         }
 
@@ -265,7 +313,7 @@ function App() {
                 suggestedFile={doc.suggestedFile}
                 label={doc.title}
                 onPreview={setPreviewImg}
-                className="h-48"
+                className="h-52"
             />
         );
     };
@@ -466,32 +514,28 @@ function App() {
                         className="hero-enter lg:col-span-1 flex flex-col justify-between bg-surface-container-low"
                         style={{ animationDelay: "160ms" }}
                     >
-                        <div className="relative flex-1 min-h-72 overflow-hidden flex flex-col">
-                            {profile.heroImage && profile.heroImage.trim() !== "" ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setPreviewImg({ src: profile.heroImage, title: profile.fullName })}
-                                    className="group relative flex-1 w-full overflow-hidden text-left"
-                                >
-                                    <img
-                                        src={profile.heroImage}
-                                        alt={profile.fullName}
-                                        className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                                    />
-                                </button>
-                            ) : (
-                                <div className="flex flex-1 flex-col items-center justify-center p-gutter-lg text-center bg-surface-container-low">
-                                    <span className="material-symbols-outlined text-headline-lg text-on-surface-variant mb-gutter-sm" aria-hidden="true">
-                                        person
-                                    </span>
-                                    <p className="font-label text-label-sm text-on-surface uppercase">
-                                        {profile.heroImagePlaceholder.label}
-                                    </p>
-                                    <p className="mt-gutter-xs border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant">
-                                        {profile.heroImagePlaceholder.suggestedFile}
-                                    </p>
-                                </div>
-                            )}
+                        <div className="relative flex-1 aspect-[4/5] lg:aspect-auto lg:min-h-[300px] overflow-hidden flex flex-col">
+                            <AutoAssetImage
+                                primarySrc={profile.heroImage}
+                                suggestedFile={profile.heroImagePlaceholder.suggestedFile}
+                                alt={profile.fullName}
+                                onPreview={setPreviewImg}
+                                containerClassName="absolute inset-0 h-full w-full"
+                                imgClassName="h-full w-full object-cover object-top"
+                                fallback={
+                                    <div className="flex h-full w-full flex-col items-center justify-center p-gutter-lg text-center bg-surface-container-low">
+                                        <span className="material-symbols-outlined text-headline-lg text-on-surface-variant mb-gutter-sm" aria-hidden="true">
+                                            person
+                                        </span>
+                                        <p className="font-label text-label-sm text-on-surface uppercase">
+                                            {profile.heroImagePlaceholder.label}
+                                        </p>
+                                        <p className="mt-gutter-xs border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-on-surface-variant">
+                                            {profile.heroImagePlaceholder.suggestedFile}
+                                        </p>
+                                    </div>
+                                }
+                            />
                         </div>
                         <div className="p-gutter-md border-t border-outline-variant bg-surface-container-lowest">
                             <p className="font-label text-label-sm text-on-surface uppercase">
@@ -661,20 +705,15 @@ function App() {
                                                 </ul>
                                             </div>
 
-                                            {exp.image && exp.image.trim() !== "" && (
-                                                <div className="pt-gutter-sm">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setPreviewImg({ src: exp.image, title: exp.title })}
-                                                        className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface uppercase border border-outline-variant bg-surface-container-low px-gutter-sm py-gutter-xs hover:border-primary transition-colors duration-state-change"
-                                                    >
-                                                        <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                                                            image
-                                                        </span>
-                                                        <span>Lihat Dokumentasi</span>
-                                                    </button>
-                                                </div>
-                                            )}
+                                            <AutoAssetImage
+                                                primarySrc={exp.image}
+                                                suggestedFile={exp.imagePlaceholder?.suggestedFile}
+                                                alt={exp.title}
+                                                onPreview={setPreviewImg}
+                                                containerClassName="mt-gutter-xs h-44 border border-outline-variant bg-surface-container-low"
+                                                imgClassName="h-full w-full object-cover object-center"
+                                                fallback={null}
+                                            />
                                         </div>
                                     </article>
                                 </Reveal>
