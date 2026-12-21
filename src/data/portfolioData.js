@@ -39,7 +39,7 @@ window.PORTFOLIO_DATA = {
     // EDIT DI SINI: isi nomor WhatsApp format 628xxx (biarkan "" jika belum ingin ditampilkan)
     whatsapp: "+6289503141402",
     // EDIT DI SINI: isi misalnya "assets/hero-profile.jpg" setelah menaruh foto di folder assets/
-    heroImage: "",
+    heroImage: "assets/hero-profile.jpg",
     heroImagePlaceholder: {
       suggestedFile: "assets/hero-profile.jpg",
       label: "Foto Profil / Dokumentasi Lapangan",
